@@ -3,6 +3,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebas
 import { get, push, ref, remove, set } from "firebase/database";
 import { LogIn, LogOut, Plus, Trash2, UserPlus } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import SearchableSelect from "../components/SearchableSelect";
 import { ADMIN_UID, auth, db, firebaseReady } from "../firebase";
 import { useGradesData } from "../context/DataContext";
 
@@ -58,7 +59,7 @@ export default function Admin() {
     if (!white || !black || white.id === black.id) { setError("Choose two different players."); return; }
     setBusy(true); setError("");
     try {
-      await set(push(ref(db, "grades/matches")), { whiteId: white.id, blackId: black.id, white: white.name, black: black.name, result: matchForm.result, date: matchForm.date, createdAt: Date.now() });
+      await set(push(ref(db, "grades/matches")), { whiteId: white.id, blackId: black.id, white: white.name, black: black.name, whiteGrade: Number(white.grade), blackGrade: Number(black.grade), result: matchForm.result, date: matchForm.date, createdAt: Date.now() });
       setMatchForm((current) => ({ ...current, whiteId: "", blackId: "" }));
     } catch { setError("Couldn't record the match. Check the database rules."); }
     finally { setBusy(false); }
@@ -72,11 +73,11 @@ export default function Admin() {
 
   if (checking) return <div className="loading-state">Checking administrator access…</div>;
   return <>
-    <PageHeader eyebrow="GHAF STAFF" title="Administration" description="Manage the player list and record official match results." />
+    <PageHeader eyebrow="GHAF Admin Page" title="Administration" description="Manage the player list and record official match results." />
     {!firebaseReady && <div className="notice notice-warning">Set up Firebase in your .env file before using administration.</div>}
     {error && <div className="notice notice-error">{error}</div>}
     {!isAdmin ? <section className="admin-login">
-      <div className="admin-login-icon"><LogIn size={21} /></div><h2>Administrator sign-in</h2><p>This area is restricted to GHAF administrators.</p>
+      <div className="admin-login-icon"><LogIn size={21} /></div><h2>Administrator sign-in</h2><p>This page is only allowed to the admin of GHAF.</p>
       {user && <div className="notice notice-warning">This account does not have administrator access.</div>}
       <form onSubmit={login} className="form-stack">
         <label>Email address<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /></label>
@@ -96,8 +97,8 @@ export default function Admin() {
         </section>
         <section className="admin-card"><div className="admin-card-heading"><div><div className="eyebrow">MATCH RECORD</div><h2>Record a result</h2></div><Plus size={19} /></div>
           <form className="form-stack" onSubmit={addMatch}>
-            <label>White<select required value={matchForm.whiteId} onChange={(e) => setMatchForm({ ...matchForm, whiteId: e.target.value })}><option value="">Choose player</option>{players.map((p) => <option key={p.id} value={p.id}>{p.name} · Grade {p.grade}</option>)}</select></label>
-            <label>Black<select required value={matchForm.blackId} onChange={(e) => setMatchForm({ ...matchForm, blackId: e.target.value })}><option value="">Choose player</option>{players.map((p) => <option key={p.id} value={p.id}>{p.name} · Grade {p.grade}</option>)}</select></label>
+            <SearchableSelect label="White" value={matchForm.whiteId} onChange={(whiteId) => setMatchForm((current) => ({ ...current, whiteId }))} options={players.map((p) => ({ value: p.id, label: `${p.name || "Unnamed player"} · Grade ${p.grade}`, searchText: p.school || "" }))} placeholder="Search white player…" emptyLabel="No matching white-side players" />
+            <SearchableSelect label="Black" value={matchForm.blackId} onChange={(blackId) => setMatchForm((current) => ({ ...current, blackId }))} options={players.map((p) => ({ value: p.id, label: `${p.name || "Unnamed player"} · Grade ${p.grade}`, searchText: p.school || "" }))} placeholder="Search black player…" emptyLabel="No matching black-side players" />
             <div className="form-two"><label>Result<select value={matchForm.result} onChange={(e) => setMatchForm({ ...matchForm, result: e.target.value })}><option value="1-0">White wins</option><option value="0-1">Black wins</option><option value="1/2-1/2">Draw</option></select></label><label>Date<input type="date" value={matchForm.date} onChange={(e) => setMatchForm({ ...matchForm, date: e.target.value })} required /></label></div>
             <button className="button button-dark" disabled={busy || players.length < 2}><Plus size={16} /> Record match</button>
           </form>

@@ -7,6 +7,7 @@ function pageName(path) {
   if (path === "/") return "Overview";
   if (path === "/standings") return "Overall standings";
   if (path === "/matches") return "Match history";
+  if (path === "/search") return "Search";
   if (path === "/admin") return "Administration";
   if (path.startsWith("/grades/")) return `Grade ${path.split("/")[2]}`;
   if (path.startsWith("/players/")) return "Player profile";

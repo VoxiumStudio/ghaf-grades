@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import Standings from "./pages/Standings";
 import Grade from "./pages/Grade";
 import Matches from "./pages/Matches";
+import Search from "./pages/Search";
 import Player from "./pages/Player";
 import Admin from "./pages/Admin";
 
@@ -17,6 +18,7 @@ export default function App() {
     <Route path="/standings" element={<Standings />} />
     <Route path="/grades/:grade" element={<Grade />} />
     <Route path="/matches" element={<Matches />} />
+    <Route path="/search" element={<Search />} />
     <Route path="/players/:id" element={<Player />} />
     <Route path="/admin" element={<Admin />} />
     <Route path="/home" element={<Navigate to="/" replace />} />

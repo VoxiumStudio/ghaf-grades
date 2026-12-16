@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Home, Trophy, Layers3, Swords, Settings, ChevronRight } from "lucide-react";
+import { Home, Trophy, Search, Swords, Settings, ChevronRight } from "lucide-react";
 import Brand from "./Brand";
 
 const gradeLinks = [9, 10, 11, 12];
@@ -14,6 +14,7 @@ export default function Sidebar() {
         <NavLink to="/" end><Home size={17} /><span>Overview</span></NavLink>
         <NavLink to="/standings"><Trophy size={17} /><span>Overall standings</span></NavLink>
         <NavLink to="/matches"><Swords size={17} /><span>Match history</span></NavLink>
+        <NavLink to="/search"><Search size={17} /><span>Search</span></NavLink>
       </nav>
       <div className="nav-label grade-label">BY GRADE</div>
       <nav className="side-nav grade-nav">
